@@ -6,6 +6,7 @@ from abstracts import Manager
 from conexion import getconexion
 from dependencias import getmanager
 
+##el app include podemos usarlo al final
 
 @app.get("/generos")
 def getGeneros(
