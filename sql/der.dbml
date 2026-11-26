@@ -1,0 +1,44 @@
+// Pegar en https://dbdiagram.io/d  (botón "Export" -> PNG/PDF)
+
+Table usuarios {
+  id bigint [pk, increment]
+  username text [not null, unique]
+}
+
+Table peliculas {
+  id bigint [pk, increment]
+  titulo text [not null]
+  estreno int [not null, note: 'CHECK entre 1888 y 2100']
+  portada text [not null]
+  director text
+  sinopsis text
+}
+
+Table generos {
+  id bigint [pk, increment]
+  nombre text [not null, unique]
+}
+
+Table peliculas_generos {
+  pelicula_id bigint [not null]
+  genero_id bigint [not null]
+  indexes {
+    (pelicula_id, genero_id) [pk]
+  }
+}
+
+Table resenas {
+  id bigint [pk, increment]
+  usuario_id bigint [not null]
+  pelicula_id bigint [not null]
+  puntaje smallint [not null, note: 'CHECK entre 1 y 5']
+  comentario text
+  indexes {
+    (usuario_id, pelicula_id) [unique]
+  }
+}
+
+Ref: peliculas_generos.pelicula_id > peliculas.id [delete: cascade]
+Ref: peliculas_generos.genero_id > generos.id [delete: cascade]
+Ref: resenas.usuario_id > usuarios.id [delete: cascade]
+Ref: resenas.pelicula_id > peliculas.id [delete: cascade]
