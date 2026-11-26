@@ -19,19 +19,23 @@ from abstracts import Manager
 class peliculasmanager2(Manager):
     def peliculas(self, conexion: psycopg.Connection):
         return conexion.execute("SELECT * FROM peliculas").fetchall()
-
+    
+    #relaciongenero
     def genero(self, datos: relaciongeneromodel, conexion: psycopg.Connection):
         pelicula = conexion.execute(
             "SELECT id FROM peliculas WHERE id = %s", (datos.peliculaid,)
         ).fetchone()
         if pelicula is None:
-            return "sinpelicula"
+            return "sin pelicula"
 
         genero = conexion.execute(
             "SELECT id FROM generos WHERE id = %s", (datos.generoid,)
         ).fetchone()
         if genero is None:
-            return "singenero"
+            return "sin genero"
+
+        #ejemplo: pelicula id: 1 = astronautas
+        #genero id: 2 = accion
 
         existente = conexion.execute(
             "SELECT pelicula_id FROM peliculas_generos WHERE pelicula_id = %s AND genero_id = %s",
@@ -83,6 +87,8 @@ class peliculasmanager2(Manager):
             (id,),
         ).fetchall()
         return pelicula
+
+## sacar lo de arriba
 
     def listarPeliculas(self, buscar, generoid, aniodesde, aniohasta, puntajeminimo, orden, direccion, conexion: psycopg.Connection):
         # ---- 1) ORDEN: solo se aceptan estas opciones (lista cerrada) ----
@@ -159,8 +165,8 @@ class peliculasmanager2(Manager):
             + having +
             " ORDER BY " + columna + " " + sentido + " NULLS LAST, p.id"
         )
-        items = conexion.execute(consulta, valores).fetchall()
-
+        
+        items = conexion.execute(consulta, valores).fetchall()  # type: ignore
         # A cada película se le agrega la lista de sus géneros.
         for pelicula in items:
             pelicula["generos"] = conexion.execute(
@@ -172,6 +178,9 @@ class peliculasmanager2(Manager):
             ).fetchall()
 
         return {"total": len(items), "items": items}
+
+
+# sacar lo de arriba
 
     def eliminar(self, id: int, conexion: psycopg.Connection):
        res = conexion.execute("DELETE FROM peliculas WHERE id = %s", (id,))
