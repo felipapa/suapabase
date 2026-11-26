@@ -1,20 +1,19 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class peliculamodel(BaseModel):
     titulo: str
-    estreno: int
+    estreno: int 
     portada: str
-    sinopsis: str
-    director: str
+    sinopsis: str | None = None
+    director: str | None = None
 
 class peliculamodel2(BaseModel):
     titulo: str
     estreno: int
     portada: str
-    sinopsis: str
-    director: str
-    id: int
+    sinopsis: str | None = None
+    director: str | None = None
 
 
 class generomodel(BaseModel):
@@ -27,3 +26,11 @@ class generoagregar(BaseModel):
 class relaciongeneromodel(BaseModel):
     peliculaid: int
     generoid: int
+
+class usuariomodel(BaseModel):
+    username: str
+
+class resenamodel(BaseModel):
+    usuarioid: int
+    puntaje: int = Field(ge=1, le=5)
+    comentario: str
