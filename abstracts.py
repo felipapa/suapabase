@@ -10,11 +10,27 @@ class Manager(ABC):
         pass
 
     @abstractmethod
-    def leerPelicula(self, id: int, conexion: psycopg.Connection):
+    def leerPeliculas(self, conexion: psycopg.Connection):
         pass
 
     @abstractmethod
-    def listarPeliculas(self, buscar, generoid, aniodesde, aniohasta, puntajeminimo, orden, direccion, conexion: psycopg.Connection):
+    def leerPeliculasTitulo(self, titulo: str, conexion: psycopg.Connection):
+        pass
+
+    @abstractmethod
+    def leerPeliculasDirector(self, director: str, conexion: psycopg.Connection):
+        pass
+
+    @abstractmethod
+    def leerPeliculasGenero(self, generoid: int, conexion: psycopg.Connection):
+        pass
+
+    @abstractmethod
+    def leerPeliculasAnios(self, aniodesde: int, aniohasta: int, conexion: psycopg.Connection):
+        pass
+
+    @abstractmethod
+    def leerPeliculasPuntaje(self, puntajeminimo: float, conexion: psycopg.Connection):
         pass
 
     @abstractmethod
@@ -35,6 +51,10 @@ class Manager(ABC):
 
     @abstractmethod
     def genero(self, datos: relaciongeneromodel, conexion: psycopg.Connection):
+        pass
+
+    @abstractmethod
+    def leerUsuarios(self, conexion: psycopg.Connection):
         pass
 
     @abstractmethod

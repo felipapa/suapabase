@@ -1,13 +1,22 @@
-from fastapi import Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 import psycopg
-from aplicacion import app
 from peliculamodel import usuariomodel
 from abstracts import Manager
 from conexion import getconexion
 from dependencias import getmanager
 
+router = APIRouter()
 
-@app.post("/agregar_usuario", status_code=201)
+
+@router.get("/usuarios")
+def getUsuarios(
+    conexion: psycopg.Connection = Depends(getconexion),
+    manager: Manager = Depends(getmanager),
+):
+    return manager.leerUsuarios(conexion)
+
+
+@router.post("/agregar_usuario", status_code=201)
 def postUsuario(
     usuario: usuariomodel,
     conexion: psycopg.Connection = Depends(getconexion),

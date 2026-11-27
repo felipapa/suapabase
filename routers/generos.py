@@ -1,14 +1,14 @@
-from fastapi import Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 import psycopg
-from aplicacion import app
 from peliculamodel import generoagregar
 from abstracts import Manager
 from conexion import getconexion
 from dependencias import getmanager
 
-##el app include podemos usarlo al final
+router = APIRouter()
 
-@app.get("/generos")
+
+@router.get("/generos")
 def getGeneros(
     conexion: psycopg.Connection = Depends(getconexion),
     manager: Manager = Depends(getmanager),
@@ -16,7 +16,7 @@ def getGeneros(
     return manager.leerGeneros(conexion)
 
 
-@app.post("/agregar_genero", status_code=201)
+@router.post("/agregar_genero", status_code=201)
 def postBala(
     genero: generoagregar,
     conexion: psycopg.Connection = Depends(getconexion),

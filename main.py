@@ -1,9 +1,18 @@
-from aplicacion import app
+from fastapi import FastAPI
+#https://fastapi.tiangolo.com/tutorial/cors/
+from fastapi.middleware.cors import CORSMiddleware
+from routers import peliculas, generos, usuarios, resenas
 
-# Cada archivo router...py tiene las rutas de un tema (@app.get, @app.post, etc.).
-# Al importarlo, Python ejecuta el archivo y esas rutas quedan registradas en la app.
-# (Por eso estos imports no se usan en ningún lado: lo que importa es que se ejecuten.)
-import routerpeliculas
-import routergeneros
-import routerusuarios
-import routerresenas
+app = FastAPI()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(peliculas.router)
+app.include_router(generos.router)
+app.include_router(usuarios.router)
+app.include_router(resenas.router)
