@@ -1,48 +1,10 @@
 const api = "http://127.0.0.1:8000"
 
-/*
-  ORDEN DEL ARCHIVO (como en Python: primero se define, después se usa):
-    1. cosas que usan todas las demás (aviso, avisar, enviar)
-    2. las funciones que llaman los botones de cada fila de la tabla (verResenas y borrar)
-    3. la tabla de películas (mostrarPeliculas, pedirPeliculas)
-    4. las búsquedas
-    5. las listas desplegables
-    6. agregar y actualizar películas
-    7. géneros y usuarios nuevos
-    8. asignar género
-    9. agregar reseña
-   10. lo que se ejecuta al abrir la página (siempre al final)
-  Cada botón se conecta a su función justo debajo de ella.
-*/
-
-/*
-  Clases que tiene que tener tu HTML (cada nombre en UN solo elemento).
-  Están todas en el index.html que armé; si lo rehacés, usá estas.
-
-  Avisos:           mensaje, cantidad
-  Tabla:            tabla (el <tbody>)
-  Buscar:           cargar, buscartitulo + filtrotitulo, buscardirector + filtrodirector,
-                    buscargenero + filtrogenero, buscaranios + filtroaniodesde + filtroaniohasta,
-                    buscarpuntaje + filtropuntaje
-  Reseñas de una película: resenastitulo, estadisticas, listaresenas
-  Agregar / actualizar película (el primer <form>): idpelicula, titulo, estreno, portada,
-                    director, sinopsis, agregar, actualizar
-  Asignar género:   relacionpelicula, relaciongenero, relacionar
-  Nueva reseña:     resenapelicula, resenausuario, resenapuntaje, resenacomentario, agregarresena
-  Nuevo género:     nuevogenero, agregargenero
-  Nuevo usuario:    nuevousuario, agregarusuario
-*/
-
-
-// ---------- 1. cosas que usan varias funciones ----------
-
-// mostrar aviso
 function aviso(texto) {
     document.querySelector(".mensaje").textContent = texto
 }
 
-// mostrar aviso según la respuesta de la api
-// (404 = no existe, 409 = ya existe)
+
 function avisar(respuesta, textoexito) {
     if (respuesta.ok) {
         aviso(textoexito)
@@ -55,7 +17,6 @@ function avisar(respuesta, textoexito) {
     }
 }
 
-// enviar datos a la api ("metodo" es "POST" o "PUT")
 function enviar(direccion, metodo, datos) {
     return fetch(api + direccion, {
         method: metodo,
@@ -65,11 +26,6 @@ function enviar(direccion, metodo, datos) {
 }
 
 
-// ---------- 2. botones de cada fila de la tabla ----------
-// Los botones "Reseñas" y "Borrar" de cada fila llaman a estas dos funciones.
-// Por eso están definidas ANTES de la tabla, que es la que arma esos botones.
-
-// leer reseñas y estadísticas de una película
 function verResenas(id) {
     document.querySelector(".resenastitulo").textContent = "Reseñas de la película " + id
 
@@ -86,13 +42,21 @@ function verResenas(id) {
                 "Cantidad de reseñas: " + datos.cantidad + "  Promedio: " + promedio
         })
 
+    // leer géneros
+    fetch(api + "/peliculas/" + id + "/generos")
+        .then(function (respuesta) { return respuesta.json() })
+        .then(function (generos) {
+            document.querySelector(".generos").textContent = "Géneros: " + generos
+        })
+
     // leer reseñas
     fetch(api + "/peliculas/" + id + "/resenas")
         .then(function (respuesta) { return respuesta.json() })
         .then(function (resenas) {
             var texto = ""
             for (var i = 0; i < resenas.length; i++) {
-                texto = texto + "<li>" + resenas[i].username + ": " + resenas[i].puntaje + "/5 - " + resenas[i].comentario + "</li>"
+                var resena = resenas[i]
+                texto = texto + resena.username + ": " + resena.puntaje + " de 5 " + resena.comentario + "</li>"
             }
             document.querySelector(".listaresenas").innerHTML = texto
         })
@@ -103,14 +67,9 @@ function borrar(id) {
     fetch(api + "/eliminar_pelicula/" + id, { method: "DELETE" })
         .then(function (respuesta) {
             avisar(respuesta, "Película borrada")
-            // cargarPeliculas se define más abajo. No hay problema: esta línea recién se ejecuta
-            // cuando apretás el botón "Borrar", y para ese momento todo el archivo ya se leyó.
             cargarPeliculas()
         })
 }
-
-
-// ---------- 3. tabla de películas ----------
 
 // mostrar películas en la tabla
 function mostrarPeliculas(lista) {
@@ -122,12 +81,13 @@ function mostrarPeliculas(lista) {
         // director vacío
         var director = pelicula.director
         if (director == null) {
-            director = "-"
+            director = " X "
         }
 
         // botones de la fila (cada uno lleva escrito el id de su película)
         document.querySelector(".tabla").innerHTML += "<tr>" +
             "<td>" + pelicula.id + "</td>" +
+            "<td><img src='" + pelicula.portada + "' alt='portada'></td>" +
             "<td>" + pelicula.titulo + "</td>" +
             "<td>" + pelicula.estreno + "</td>" +
             "<td>" + director + "</td>" +
@@ -139,7 +99,7 @@ function mostrarPeliculas(lista) {
     document.querySelector(".cantidad").textContent = "Se encontraron " + lista.length + " películas."
 }
 
-// leer películas (de la dirección que le pasen) y mostrarlas
+// leer películas 
 function pedirPeliculas(direccion) {
     fetch(direccion)
         .then(function (respuesta) { return respuesta.json() })
@@ -147,8 +107,6 @@ function pedirPeliculas(direccion) {
         .catch(function () { aviso("No hay conexion con la api") })
 }
 
-
-// ---------- 4. búsquedas de películas ----------
 
 // leer todas las películas
 function cargarPeliculas() {
@@ -199,8 +157,6 @@ function buscarPuntaje() {
 document.querySelector(".buscarpuntaje").onclick = buscarPuntaje
 
 
-// ---------- 5. listas desplegables (géneros y usuarios) ----------
-
 // leer géneros
 function cargarGeneros() {
     fetch(api + "/generos")
@@ -208,7 +164,8 @@ function cargarGeneros() {
         .then(function (generos) {
             var opciones = ""
             for (var i = 0; i < generos.length; i++) {
-                opciones = opciones + "<option value='" + generos[i].id + "'>" + generos[i].nombre + "</option>"
+                var genero = generos[i]
+                opciones = opciones + "<option value='" + genero.id + "'>" + genero.nombre + "</option>"
             }
             document.querySelector(".filtrogenero").innerHTML = opciones
             document.querySelector(".relaciongenero").innerHTML = opciones
@@ -222,14 +179,13 @@ function cargarUsuarios() {
         .then(function (usuarios) {
             var opciones = ""
             for (var i = 0; i < usuarios.length; i++) {
-                opciones = opciones + "<option value='" + usuarios[i].id + "'>" + usuarios[i].username + "</option>"
+                var usuario = usuarios[i]
+                opciones = opciones + "<option value='" + usuario.id + "'>" + usuario.username + "</option>"
             }
             document.querySelector(".resenausuario").innerHTML = opciones
         })
 }
 
-
-// ---------- 6. películas: agregar y actualizar ----------
 
 // leer formulario de la película
 function leerFormulario() {
@@ -246,14 +202,14 @@ function leerFormulario() {
 function agregarPelicula() {
     enviar("/agregar_pelicula", "POST", leerFormulario())
         .then(function (respuesta) {
-            avisar(respuesta, "Película agregada")
+            avisar(respuesta, "Pelicula agregada")
             document.querySelector("form").reset()
             cargarPeliculas()
         })
 }
 document.querySelector(".agregar").onclick = agregarPelicula
 
-// actualizar película (la del id que escribiste en el formulario)
+// actualizar película 
 function actualizarPelicula() {
     const id = document.querySelector(".idpelicula").value
     enviar("/actualizar_pelicula/" + id, "PUT", leerFormulario())
@@ -265,7 +221,6 @@ function actualizarPelicula() {
 document.querySelector(".actualizar").onclick = actualizarPelicula
 
 
-// ---------- 7. géneros y usuarios nuevos ----------
 
 // agregar género
 function agregarGenero() {
@@ -292,8 +247,6 @@ function agregarUsuario() {
 document.querySelector(".agregarusuario").onclick = agregarUsuario
 
 
-// ---------- 8. relacionar una película con un género ----------
-
 // asignar género a película
 function asignarGenero() {
     const datos = {
@@ -306,9 +259,8 @@ function asignarGenero() {
 document.querySelector(".relacionar").onclick = asignarGenero
 
 
-// ---------- 9. agregar reseña ----------
 
-// agregar reseña (la película va en la dirección y el resto de los datos en el cuerpo)
+// agregar reseña 
 function agregarResena() {
     const peliculaid = document.querySelector(".resenapelicula").value
     const resena = {
@@ -327,8 +279,6 @@ function agregarResena() {
 document.querySelector(".agregarresena").onclick = agregarResena
 
 
-// ---------- 10. al abrir la página (siempre al final, cuando todo ya está definido) ----------
 
-// leer géneros y leer usuarios (para llenar las listas desplegables)
 cargarGeneros()
 cargarUsuarios()

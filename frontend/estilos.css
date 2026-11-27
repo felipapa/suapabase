@@ -222,6 +222,12 @@ td{
     border-bottom: 1px solid rgb(70, 70, 70);
 }
 
+/* la portada de cada película, chica */
+td img{
+    width: 60px;
+    border-radius: 4px;
+}
+
 /* filas alternadas, y la fila resaltada al pasar el mouse */
 tbody tr:nth-child(even){
     background-color: rgb(45, 45, 45);
@@ -234,7 +240,7 @@ tbody tr:hover{
 
 /* ---------- reseñas de una película ---------- */
 
-.estadisticas{
+.estadisticas, .generos{
     color: rgb(224, 177, 60);
     font-weight: bold;
 }

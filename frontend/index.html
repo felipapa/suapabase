@@ -19,13 +19,10 @@
         <img class="claqueta" src="claqueta.png" alt="">
     </div>
 
-    <!-- Acá aparecen los avisos: "Película agregada", errores, etc. -->
     <p class="mensaje"></p>
 
     <div class="separador"></div>
 
-
-    <!-- ===== BUSCAR: un botón por cada filtro ===== -->
     <section class="seccion">
         <h2>Buscar</h2>
 
@@ -63,7 +60,6 @@
     <div class="separador"></div>
 
 
-    <!-- ===== TABLA DE PELÍCULAS ===== -->
     <section class="seccion">
         <h2>Películas</h2>
         <p class="cantidad"></p>
@@ -72,6 +68,7 @@
             <thead>
                 <tr>
                     <th>ID</th>
+                    <th>Imagen</th>
                     <th>Título</th>
                     <th>Año</th>
                     <th>Director</th>
@@ -86,17 +83,15 @@
     <div class="separador"></div>
 
 
-    <!-- ===== RESEÑAS DE LA PELÍCULA (se llena al apretar "Reseñas" en una fila) ===== -->
     <section class="seccion">
         <h2 class="resenastitulo">Reseñas</h2>
         <p class="estadisticas"></p>
+        <p class="generos"></p>
         <ul class="listaresenas"></ul>
     </section>
 
     <div class="separador"></div>
 
-
-    <!-- ===== AGREGAR O ACTUALIZAR PELÍCULA (tiene que ser el PRIMER <form> de la página) ===== -->
     <section class="seccion">
         <h2>Agregar o actualizar película</h2>
 
@@ -115,7 +110,6 @@
     <div class="separador"></div>
 
 
-    <!-- ===== ASIGNAR UN GÉNERO A UNA PELÍCULA ===== -->
     <section class="seccion">
         <h2>Asignar un género a una película</h2>
 
@@ -128,8 +122,6 @@
 
     <div class="separador"></div>
 
-
-    <!-- ===== ESCRIBIR UNA RESEÑA ===== -->
     <section class="seccion">
         <h2>Escribir una reseña</h2>
 
@@ -144,8 +136,6 @@
 
     <div class="separador"></div>
 
-
-    <!-- ===== NUEVO GÉNERO Y NUEVO USUARIO (dos columnas) ===== -->
     <section class="seccion dobles">
         <div>
             <h2>Nuevo género</h2>
@@ -166,8 +156,6 @@
 
     <div class="separador"></div>
 
-
-    <!-- El script va al final para que los elementos de arriba ya existan cuando corre -->
     <script src="main.js"></script>
 
 </body>
