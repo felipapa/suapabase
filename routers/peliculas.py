@@ -71,6 +71,19 @@ def getPeliculasPuntaje(
     return manager.leerPeliculasPuntaje(puntajeminimo, conexion)
 
 
+# géneros de una película (la película viaja en la dirección, como en las reseñas)
+@router.get("/peliculas/{peliculaid}/generos")
+def getGenerosDePelicula(
+    peliculaid: int,
+    conexion: psycopg.Connection = Depends(getconexion),
+    manager: Manager = Depends(getmanager),
+):
+    res = manager.leerGenerosDePelicula(peliculaid, conexion)
+    if res == "sinpelicula":
+        raise HTTPException(status_code=404, detail="No existe la película")
+    return res
+
+
 # relacionar
 
 @router.post("/relacionar_pelicula_genero", status_code=201)

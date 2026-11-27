@@ -72,3 +72,7 @@ class Manager(ABC):
     @abstractmethod
     def leerEstadisticas(self, peliculaid: int, conexion: psycopg.Connection):
         pass
+
+    @abstractmethod
+    def leerGenerosDePelicula(self, peliculaid: int, conexion: psycopg.Connection):
+        pass

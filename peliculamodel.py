@@ -2,8 +2,7 @@ from typing import Optional
 from pydantic import BaseModel, Field
 
 
-# Optional[str] = None quiere decir: "es un texto, o nada (None)".
-# El "= None" hace que el campo sea OPCIONAL: si el cliente no lo manda, vale None (NULL en la base).
+
 class peliculamodel(BaseModel):
     titulo: str
     estreno: int

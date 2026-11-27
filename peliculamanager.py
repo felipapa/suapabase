@@ -71,24 +71,41 @@ class peliculasmanager2(Manager):
     def leerGeneros(self, conexion: psycopg.Connection):
         return conexion.execute("SELECT id, nombre FROM generos ORDER BY nombre").fetchall()
 
-    # ---------- LISTAS DE PELÍCULAS: un método con su propio SELECT por cada filtro ----------
-    # Cada uno busca en la tabla peliculas y devuelve con fetchall() la lista de películas que cumplen.
-    # Los datos que manda el cliente van siempre con %s (nunca se pegan dentro del texto del SELECT).
+    # leer los géneros de UNA película: devuelve una lista con los nombres, por ejemplo ["drama", "terror"].
+    # Son dos SELECT normales: primero los ids de género de esa película (tabla peliculas_generos)
+    # y después, por cada id, el nombre del género (tabla generos).
+    def leerGenerosDePelicula(self, peliculaid: int, conexion: psycopg.Connection):
+        pelicula = conexion.execute(
+            "SELECT id FROM peliculas WHERE id = %s", (peliculaid,)
+        ).fetchone()
+        if pelicula is None:
+            return "sinpelicula"
 
-    # Todas las películas.
+        relaciones = conexion.execute(
+            "SELECT genero_id FROM peliculas_generos WHERE pelicula_id = %s", (peliculaid,)
+        ).fetchall()
+
+        nombres = []
+        for relacion in relaciones:
+            genero = conexion.execute(
+                "SELECT nombre FROM generos WHERE id = %s", (relacion["genero_id"],)
+            ).fetchone()
+            nombres.append(genero["nombre"])
+        return nombres
+
+    # Todas las peliculas.
     def leerPeliculas(self, conexion: psycopg.Connection):
         return conexion.execute("SELECT * FROM peliculas ORDER BY titulo").fetchall()
 
-    # Filtro por título: trae las películas que se llamen justo así.
+    # titulo
     def leerPeliculasTitulo(self, titulo: str, conexion: psycopg.Connection):
         return conexion.execute("SELECT * FROM peliculas WHERE titulo = %s", (titulo,)).fetchall()
 
-    # Filtro por director: trae las películas de ese director.
+    # director
     def leerPeliculasDirector(self, director: str, conexion: psycopg.Connection):
         return conexion.execute("SELECT * FROM peliculas WHERE director = %s", (director,)).fetchall()
 
-    # Filtro por género. Acá SÍ hace falta un JOIN: qué película tiene qué género
-    # está guardado en otra tabla (peliculas_generos), no en la tabla peliculas.
+    #genero
     def leerPeliculasGenero(self, generoid: int, conexion: psycopg.Connection):
         return conexion.execute(
             "SELECT p.* FROM peliculas AS p "
@@ -104,9 +121,7 @@ class peliculasmanager2(Manager):
             (aniodesde, aniohasta),
         ).fetchall()
 
-    # Filtro por puntaje promedio mínimo. Acá también hace falta un JOIN: los puntajes
-    # están en la tabla resenas. GROUP BY p.id junta las reseñas de cada película en una sola
-    # fila para poder promediarlas, y HAVING es como WHERE pero para ese promedio (AVG).
+    #filtro por puntaje
     def leerPeliculasPuntaje(self, puntajeminimo: float, conexion: psycopg.Connection):
         return conexion.execute(
             "SELECT p.* FROM peliculas AS p "
