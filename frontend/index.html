@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Películas</title>
+    <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+    <div class="orden">
+        <div class="cartel">
+            <h1 class="titulo1">
+                <span class="catalogo">Catálogo de</span>
+                <span class="peliculas">Películas</span>
+            </h1>
+            <img class="rollocartel" src="rollo.png" alt="">
+        </div>
+        <img class="claqueta" src="claqueta.png" alt="">
+    </div>
+
+    <!-- Acá aparecen los avisos: "Película agregada", errores, etc. -->
+    <p class="mensaje"></p>
+
+    <div class="separador"></div>
+
+
+    <!-- ===== BUSCAR: un botón por cada filtro ===== -->
+    <section class="seccion">
+        <h2>Buscar</h2>
+
+        <button class="cargar">Todas las peliculas</button>
+
+        <div class="filtros">
+            <div class="filtro">
+                <input class="filtrotitulo" type="text" placeholder="titulo">
+                <button class="buscartitulo">Buscar por titulo</button>
+            </div>
+
+            <div class="filtro">
+                <input class="filtrodirector" type="text" placeholder="director">
+                <button class="buscardirector">Buscar por director</button>
+            </div>
+
+            <div class="filtro">
+                <select class="filtrogenero"></select>
+                <button class="buscargenero">Buscar por género</button>
+            </div>
+
+            <div class="filtro">
+                <input class="filtroaniodesde" type="number" placeholder="año desde">
+                <input class="filtroaniohasta" type="number" placeholder="año hasta">
+                <button class="buscaranios">Buscar por años</button>
+            </div>
+
+            <div class="filtro">
+                <input class="filtropuntaje" type="number" placeholder="puntaje minimo">
+                <button class="buscarpuntaje">Buscar por puntaje</button>
+            </div>
+        </div>
+    </section>
+
+    <div class="separador"></div>
+
+
+    <!-- ===== TABLA DE PELÍCULAS ===== -->
+    <section class="seccion">
+        <h2>Películas</h2>
+        <p class="cantidad"></p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Título</th>
+                    <th>Año</th>
+                    <th>Director</th>
+                    <th></th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody class="tabla"></tbody>
+        </table>
+    </section>
+
+    <div class="separador"></div>
+
+
+    <!-- ===== RESEÑAS DE LA PELÍCULA (se llena al apretar "Reseñas" en una fila) ===== -->
+    <section class="seccion">
+        <h2 class="resenastitulo">Reseñas</h2>
+        <p class="estadisticas"></p>
+        <ul class="listaresenas"></ul>
+    </section>
+
+    <div class="separador"></div>
+
+
+    <!-- ===== AGREGAR O ACTUALIZAR PELÍCULA (tiene que ser el PRIMER <form> de la página) ===== -->
+    <section class="seccion">
+        <h2>Agregar o actualizar película</h2>
+
+        <form>
+            <input class="idpelicula" type="number" placeholder="id (solo para actualizar)">
+            <input class="titulo" type="text" placeholder="título">
+            <input class="estreno" type="number" placeholder="año de estreno">
+            <input class="portada" type="text" placeholder="portada (dirección de la imagen)">
+            <input class="director" type="text" placeholder="director (opcional)">
+            <input class="sinopsis" type="text" placeholder="sinopsis (opcional)">
+            <button type="button" class="agregar">Agregar</button>
+            <button type="button" class="actualizar">Actualizar</button>
+        </form>
+    </section>
+
+    <div class="separador"></div>
+
+
+    <!-- ===== ASIGNAR UN GÉNERO A UNA PELÍCULA ===== -->
+    <section class="seccion">
+        <h2>Asignar un género a una película</h2>
+
+        <div class="fila">
+            <input class="relacionpelicula" type="number" placeholder="id de la película">
+            <select class="relaciongenero"></select>
+            <button class="relacionar">Asignar género</button>
+        </div>
+    </section>
+
+    <div class="separador"></div>
+
+
+    <!-- ===== ESCRIBIR UNA RESEÑA ===== -->
+    <section class="seccion">
+        <h2>Escribir una reseña</h2>
+
+        <div class="fila">
+            <input class="resenapelicula" type="number" placeholder="id de la película">
+            <select class="resenausuario"></select>
+            <input class="resenapuntaje" type="number" placeholder="puntaje (1 a 5)">
+            <input class="resenacomentario" type="text" placeholder="comentario">
+            <button class="agregarresena">Enviar reseña</button>
+        </div>
+    </section>
+
+    <div class="separador"></div>
+
+
+    <!-- ===== NUEVO GÉNERO Y NUEVO USUARIO (dos columnas) ===== -->
+    <section class="seccion dobles">
+        <div>
+            <h2>Nuevo género</h2>
+            <div class="fila">
+                <input class="nuevogenero" type="text" placeholder="nombre del género">
+                <button class="agregargenero">Agregar género</button>
+            </div>
+        </div>
+
+        <div>
+            <h2>Nuevo usuario</h2>
+            <div class="fila">
+                <input class="nuevousuario" type="text" placeholder="nombre de usuario">
+                <button class="agregarusuario">Agregar usuario</button>
+            </div>
+        </div>
+    </section>
+
+    <div class="separador"></div>
+
+
+    <!-- El script va al final para que los elementos de arriba ya existan cuando corre -->
+    <script src="main.js"></script>
+
+</body>
+</html>

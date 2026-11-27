@@ -1,231 +1,334 @@
-/* https://fastapi.tiangolo.com/tutorial/cors/ */
-
-/*
-  const y var:
-  - const es para lo que se guarda UNA vez y no se vuelve a cambiar (una dirección, un elemento, un valor).
-    Si intentás cambiarlo, JavaScript da error.
-  - var es para lo que sí cambia: los contadores de los for (i) y las variables
-    a las que se les asigna otro valor más abajo (director, promedio, generos, peliculas).
-
-  document.querySelector(".tabla") busca el PRIMER elemento que tenga class="tabla"
-  (el punto quiere decir "clase"; con el # buscaría por id).
-*/
 const api = "http://127.0.0.1:8000"
-var peliculas = []
 
 /*
-  Clases que tiene que tener tu HTML (poné class="nombre" en cada elemento).
-  Cada nombre tiene que usarse en UN solo elemento, porque querySelector devuelve el primero que encuentra.
+  ORDEN DEL ARCHIVO (como en Python: primero se define, después se usa):
+    1. cosas que usan todas las demás (aviso, avisar, enviar)
+    2. las funciones que llaman los botones de cada fila de la tabla (verResenas y borrar)
+    3. la tabla de películas (mostrarPeliculas, pedirPeliculas)
+    4. las búsquedas
+    5. las listas desplegables
+    6. agregar y actualizar películas
+    7. géneros y usuarios nuevos
+    8. asignar género
+    9. agregar reseña
+   10. lo que se ejecuta al abrir la página (siempre al final)
+  Cada botón se conecta a su función justo debajo de ella.
+*/
 
-  
-  tabla            -> el <tbody> donde se escriben las filas de las películas
-  mensaje          -> un <p> o <span> para mostrar avisos
-  cargar           -> botón "Cargar películas"
+/*
+  Clases que tiene que tener tu HTML (cada nombre en UN solo elemento).
+  Están todas en el index.html que armé; si lo rehacés, usá estas.
 
-  Filtros (los inputs y selects que usa buscarPeliculas):
-  filtrotexto      -> input de texto (busca en título o director)
-  filtrogenero     -> <select> de géneros (lo llena cargarGeneros)
-  filtroaniodesde  -> input número
-  filtroaniohasta  -> input número
-  filtropuntaje    -> input número (puntaje promedio mínimo)
-  filtroorden      -> <select> con 2 opciones: value="titulo" y value="estreno"
-  filtrodireccion  -> <select> con 2 opciones: value="asc" y value="desc"
-  buscar           -> botón "Buscar"
-
-  Formulario para agregar (tiene que ser el primer <form> de la página):
-  titulo, estreno, portada, director, sinopsis  -> inputs
-  agregar          -> botón "Agregar"
+  Avisos:           mensaje, cantidad
+  Tabla:            tabla (el <tbody>)
+  Buscar:           cargar, buscartitulo + filtrotitulo, buscardirector + filtrodirector,
+                    buscargenero + filtrogenero, buscaranios + filtroaniodesde + filtroaniohasta,
+                    buscarpuntaje + filtropuntaje
+  Reseñas de una película: resenastitulo, estadisticas, listaresenas
+  Agregar / actualizar película (el primer <form>): idpelicula, titulo, estreno, portada,
+                    director, sinopsis, agregar, actualizar
+  Asignar género:   relacionpelicula, relaciongenero, relacionar
+  Nueva reseña:     resenapelicula, resenausuario, resenapuntaje, resenacomentario, agregarresena
+  Nuevo género:     nuevogenero, agregargenero
+  Nuevo usuario:    nuevousuario, agregarusuario
 */
 
 
-// Junta los nombres de los géneros de una película en un solo texto: "drama comedia ".
-// Es una función aparte para que su for pueda usar su propia "i" sin chocar con la "i"
-// del for de renderizarTabla (si un for está adentro de otro, no pueden llamarse igual).
-function juntarGeneros(listageneros) {
-    var texto = ""
-    for (var i = 0; i < listageneros.length; i++) {
-        texto = texto + listageneros[i].nombre + " "
-    }
-    return texto
+// ---------- 1. cosas que usan varias funciones ----------
+
+// mostrar aviso
+function aviso(texto) {
+    document.querySelector(".mensaje").textContent = texto
 }
 
-
-// Dibuja las filas de la tabla. Es la misma idea que renderizarTabla de tu frontend viejo.
-function renderizarTabla(listapeliculas) {
-    const tabla = document.querySelector(".tabla")
-    tabla.innerHTML = ""
-
-    for (var i = 0; i < listapeliculas.length; i++) {
-
-        // director y promedio pueden venir vacíos (null). Si vienen vacíos se muestra "-".
-        var director = listapeliculas[i].director
-        if (director == null) {
-            director = "-"
-        }
-        var promedio = listapeliculas[i].promedio
-        if (promedio == null) {
-            promedio = "-"
-        }
-
-        // Cada película trae una lista de géneros; juntarGeneros arma el texto con los nombres.
-        var generos = juntarGeneros(listapeliculas[i].generos)
-
-        tabla.innerHTML += "<tr>" +
-            "<td>" + listapeliculas[i].id + "</td>" +
-            "<td>" + listapeliculas[i].titulo + "</td>" +
-            "<td>" + listapeliculas[i].estreno + "</td>" +
-            "<td>" + director + "</td>" +
-            "<td>" + generos + "</td>" +
-            "<td>" + listapeliculas[i].cantidadresenas + "</td>" +
-            "<td>" + promedio + "</td>" +
-            "<td><button class='borrar" + listapeliculas[i].id + "'>Borrar</button></td>" +
-            "</tr>"
+// mostrar aviso según la respuesta de la api
+// (404 = no existe, 409 = ya existe)
+function avisar(respuesta, textoexito) {
+    if (respuesta.ok) {
+        aviso(textoexito)
+    } else if (respuesta.status == 404) {
+        aviso("No existe lo que indicaste (revisá el id)")
+    } else if (respuesta.status == 409) {
+        aviso("Eso ya estaba cargado")
+    } else {
+        aviso("Los datos no son válidos")
     }
-
-    for (var i = 0; i < listapeliculas.length; i++) {
-        document.querySelector(".borrar" + listapeliculas[i].id).onclick = function () {
-            borrar(this.className.replace("borrar", ""))
-        }
-    }
-
-    document.querySelector(".mensaje").textContent =
-        "Se cargaron " + listapeliculas.length + " películas."
 }
 
-
-// Si la api responde con un error (404, 409, 422...), muestra el mensaje que mandó.
-// "respuesta.ok" es true si todo salió bien (códigos 200, 201, 204) y false si hubo un error.
-// En los errores la api manda un "detail": casi siempre es un texto, pero a veces es una lista
-// (cuando falta un dato o es inválido); en ese caso se muestra un aviso general.
-function mostrarError(respuesta) {
-    respuesta.json().then(function (datos) {
-        if (typeof datos.detail == "string") {
-            document.querySelector(".mensaje").textContent = datos.detail
-        } else {
-            document.querySelector(".mensaje").textContent = "Hay datos inválidos en el formulario"
-        }
+// enviar datos a la api ("metodo" es "POST" o "PUT")
+function enviar(direccion, metodo, datos) {
+    return fetch(api + direccion, {
+        method: metodo,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(datos)
     })
 }
 
 
-// Trae todas las películas (igual que cargarArmas).
-// La api devuelve {"total": 14, "items": [...]}, por eso se usa datos.items.
-function cargarPeliculas() {
-    fetch(api + "/peliculas")
+// ---------- 2. botones de cada fila de la tabla ----------
+// Los botones "Reseñas" y "Borrar" de cada fila llaman a estas dos funciones.
+// Por eso están definidas ANTES de la tabla, que es la que arma esos botones.
+
+// leer reseñas y estadísticas de una película
+function verResenas(id) {
+    document.querySelector(".resenastitulo").textContent = "Reseñas de la película " + id
+
+    // leer estadísticas
+    fetch(api + "/peliculas/" + id + "/estadisticas")
         .then(function (respuesta) { return respuesta.json() })
         .then(function (datos) {
-            peliculas = datos.items
-            renderizarTabla(peliculas)
+            // sin reseñas
+            var promedio = datos.promedio
+            if (promedio == null) {
+                promedio = "todavía no tiene"
+            }
+            document.querySelector(".estadisticas").textContent =
+                "Cantidad de reseñas: " + datos.cantidad + "  Promedio: " + promedio
         })
-        .catch(function () {
-            document.querySelector(".mensaje").textContent = "No hay conexion con la api"
+
+    // leer reseñas
+    fetch(api + "/peliculas/" + id + "/resenas")
+        .then(function (respuesta) { return respuesta.json() })
+        .then(function (resenas) {
+            var texto = ""
+            for (var i = 0; i < resenas.length; i++) {
+                texto = texto + "<li>" + resenas[i].username + ": " + resenas[i].puntaje + "/5 - " + resenas[i].comentario + "</li>"
+            }
+            document.querySelector(".listaresenas").innerHTML = texto
+        })
+}
+
+// borrar película
+function borrar(id) {
+    fetch(api + "/eliminar_pelicula/" + id, { method: "DELETE" })
+        .then(function (respuesta) {
+            avisar(respuesta, "Película borrada")
+            // cargarPeliculas se define más abajo. No hay problema: esta línea recién se ejecuta
+            // cuando apretás el botón "Borrar", y para ese momento todo el archivo ya se leyó.
+            cargarPeliculas()
         })
 }
 
 
-// Trae los géneros y los pone como opciones en el select de filtro (igual que cargar, pero para un <select>).
+// ---------- 3. tabla de películas ----------
+
+// mostrar películas en la tabla
+function mostrarPeliculas(lista) {
+    document.querySelector(".tabla").innerHTML = ""
+
+    for (var i = 0; i < lista.length; i++) {
+        var pelicula = lista[i]
+
+        // director vacío
+        var director = pelicula.director
+        if (director == null) {
+            director = "-"
+        }
+
+        // botones de la fila (cada uno lleva escrito el id de su película)
+        document.querySelector(".tabla").innerHTML += "<tr>" +
+            "<td>" + pelicula.id + "</td>" +
+            "<td>" + pelicula.titulo + "</td>" +
+            "<td>" + pelicula.estreno + "</td>" +
+            "<td>" + director + "</td>" +
+            "<td><button onclick='verResenas(" + pelicula.id + ")'>Reseñas</button></td>" +
+            "<td><button onclick='borrar(" + pelicula.id + ")'>Borrar</button></td>" +
+            "</tr>"
+    }
+
+    document.querySelector(".cantidad").textContent = "Se encontraron " + lista.length + " películas."
+}
+
+// leer películas (de la dirección que le pasen) y mostrarlas
+function pedirPeliculas(direccion) {
+    fetch(direccion)
+        .then(function (respuesta) { return respuesta.json() })
+        .then(function (datos) { mostrarPeliculas(datos) })
+        .catch(function () { aviso("No hay conexion con la api") })
+}
+
+
+// ---------- 4. búsquedas de películas ----------
+
+// leer todas las películas
+function cargarPeliculas() {
+    pedirPeliculas(api + "/peliculas")
+}
+document.querySelector(".cargar").onclick = cargarPeliculas
+
+// leer películas por título
+function buscarTitulo() {
+    const titulo = document.querySelector(".filtrotitulo").value
+    pedirPeliculas(api + "/leer_peliculas_titulo?titulo=" + titulo)
+}
+document.querySelector(".buscartitulo").onclick = buscarTitulo
+
+// leer películas por director
+function buscarDirector() {
+    const director = document.querySelector(".filtrodirector").value
+    pedirPeliculas(api + "/leer_peliculas_director?director=" + director)
+}
+document.querySelector(".buscardirector").onclick = buscarDirector
+
+// leer películas por género
+function buscarGenero() {
+    const genero = document.querySelector(".filtrogenero").value
+    pedirPeliculas(api + "/leer_peliculas_genero/" + genero)
+}
+document.querySelector(".buscargenero").onclick = buscarGenero
+
+// leer películas por años
+function buscarAnios() {
+    const desde = Number(document.querySelector(".filtroaniodesde").value)
+    const hasta = Number(document.querySelector(".filtroaniohasta").value)
+
+    // controlar años
+    if (desde > hasta) {
+        aviso("El año desde no puede ser mayor que el año hasta")
+        return
+    }
+    pedirPeliculas(api + "/leer_peliculas_anios?aniodesde=" + desde + "&aniohasta=" + hasta)
+}
+document.querySelector(".buscaranios").onclick = buscarAnios
+
+// leer películas por puntaje
+function buscarPuntaje() {
+    const puntaje = Number(document.querySelector(".filtropuntaje").value)
+    pedirPeliculas(api + "/leer_peliculas_puntaje?puntajeminimo=" + puntaje)
+}
+document.querySelector(".buscarpuntaje").onclick = buscarPuntaje
+
+
+// ---------- 5. listas desplegables (géneros y usuarios) ----------
+
+// leer géneros
 function cargarGeneros() {
     fetch(api + "/generos")
         .then(function (respuesta) { return respuesta.json() })
         .then(function (generos) {
-            const lista = document.querySelector(".filtrogenero")
-            // value="0" es "todos": para la api, 0 quiere decir "no filtrar por género".
-            lista.innerHTML = "<option value='0'>Todos</option>"
+            var opciones = ""
             for (var i = 0; i < generos.length; i++) {
-                lista.innerHTML += "<option value='" + generos[i].id + "'>" + generos[i].nombre + "</option>"
+                opciones = opciones + "<option value='" + generos[i].id + "'>" + generos[i].nombre + "</option>"
             }
+            document.querySelector(".filtrogenero").innerHTML = opciones
+            document.querySelector(".relaciongenero").innerHTML = opciones
         })
-        .catch(function () {
-            document.querySelector(".mensaje").textContent = "No hay conexion con la api"
+}
+
+// leer usuarios
+function cargarUsuarios() {
+    fetch(api + "/usuarios")
+        .then(function (respuesta) { return respuesta.json() })
+        .then(function (usuarios) {
+            var opciones = ""
+            for (var i = 0; i < usuarios.length; i++) {
+                opciones = opciones + "<option value='" + usuarios[i].id + "'>" + usuarios[i].username + "</option>"
+            }
+            document.querySelector(".resenausuario").innerHTML = opciones
         })
 }
 
 
-// Busca con los filtros (igual que LeerPrecio, pero con más filtros a la vez).
-// Number("") da 0, y para la api 0 significa "no filtrar por esto". Por eso si dejás un
-// campo vacío, ese filtro simplemente no se usa.
-function buscarPeliculas() {
-    const texto = document.querySelector(".filtrotexto").value
-    const genero = document.querySelector(".filtrogenero").value
-    const aniodesde = Number(document.querySelector(".filtroaniodesde").value)
-    const aniohasta = Number(document.querySelector(".filtroaniohasta").value)
-    const puntaje = Number(document.querySelector(".filtropuntaje").value)
-    const orden = document.querySelector(".filtroorden").value
-    const direccion = document.querySelector(".filtrodireccion").value
+// ---------- 6. películas: agregar y actualizar ----------
 
-    fetch(api + "/peliculas?buscar=" + texto +
-        "&generoid=" + genero +
-        "&aniodesde=" + aniodesde +
-        "&aniohasta=" + aniohasta +
-        "&puntajeminimo=" + puntaje +
-        "&orden=" + orden +
-        "&direccion=" + direccion)
-        .then(function (respuesta) {
-            if (respuesta.ok) {
-                respuesta.json().then(function (datos) {
-                    renderizarTabla(datos.items)
-                })
-            } else {
-                mostrarError(respuesta)
-            }
-        })
-        .catch(function () {
-            document.querySelector(".mensaje").textContent = "No hay conexion con la api"
-        })
-}
-
-
-// Agrega una película (igual que agregarArma).
-function agregarPelicula() {
-    const pelicula = {
+// leer formulario de la película
+function leerFormulario() {
+    return {
         titulo: document.querySelector(".titulo").value,
         estreno: Number(document.querySelector(".estreno").value),
         portada: document.querySelector(".portada").value,
         director: document.querySelector(".director").value,
         sinopsis: document.querySelector(".sinopsis").value
     }
-
-    // director y sinopsis son opcionales. Si los dejaste vacíos, se mandan como null (nada)
-    // en vez de texto vacío.
-    if (pelicula.director == "") {
-        pelicula.director = null
-    }
-    if (pelicula.sinopsis == "") {
-        pelicula.sinopsis = null
-    }
-
-    fetch(api + "/agregar_pelicula", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(pelicula)
-    }).then(function (respuesta) {
-        if (respuesta.ok) {
-            document.querySelector("form").reset()
-            cargarPeliculas()
-        } else {
-            mostrarError(respuesta)
-        }
-    })
 }
 
-
-// Borra una película (igual que borrar). La ruta es /eliminar_pelicula/ + el id.
-function borrar(id) {
-    fetch(api + "/eliminar_pelicula/" + id, { method: "DELETE" })
+// agregar película
+function agregarPelicula() {
+    enviar("/agregar_pelicula", "POST", leerFormulario())
         .then(function (respuesta) {
+            avisar(respuesta, "Película agregada")
+            document.querySelector("form").reset()
+            cargarPeliculas()
+        })
+}
+document.querySelector(".agregar").onclick = agregarPelicula
+
+// actualizar película (la del id que escribiste en el formulario)
+function actualizarPelicula() {
+    const id = document.querySelector(".idpelicula").value
+    enviar("/actualizar_pelicula/" + id, "PUT", leerFormulario())
+        .then(function (respuesta) {
+            avisar(respuesta, "Película actualizada")
+            cargarPeliculas()
+        })
+}
+document.querySelector(".actualizar").onclick = actualizarPelicula
+
+
+// ---------- 7. géneros y usuarios nuevos ----------
+
+// agregar género
+function agregarGenero() {
+    const nombre = document.querySelector(".nuevogenero").value
+    enviar("/agregar_genero", "POST", { nombre: nombre })
+        .then(function (respuesta) {
+            avisar(respuesta, "Género agregado")
+            document.querySelector(".nuevogenero").value = ""
+            cargarGeneros()
+        })
+}
+document.querySelector(".agregargenero").onclick = agregarGenero
+
+// agregar usuario
+function agregarUsuario() {
+    const username = document.querySelector(".nuevousuario").value
+    enviar("/agregar_usuario", "POST", { username: username })
+        .then(function (respuesta) {
+            avisar(respuesta, "Usuario agregado")
+            document.querySelector(".nuevousuario").value = ""
+            cargarUsuarios()
+        })
+}
+document.querySelector(".agregarusuario").onclick = agregarUsuario
+
+
+// ---------- 8. relacionar una película con un género ----------
+
+// asignar género a película
+function asignarGenero() {
+    const datos = {
+        peliculaid: Number(document.querySelector(".relacionpelicula").value),
+        generoid: Number(document.querySelector(".relaciongenero").value)
+    }
+    enviar("/relacionar_pelicula_genero", "POST", datos)
+        .then(function (respuesta) { avisar(respuesta, "Género asignado a la película") })
+}
+document.querySelector(".relacionar").onclick = asignarGenero
+
+
+// ---------- 9. agregar reseña ----------
+
+// agregar reseña (la película va en la dirección y el resto de los datos en el cuerpo)
+function agregarResena() {
+    const peliculaid = document.querySelector(".resenapelicula").value
+    const resena = {
+        usuarioid: Number(document.querySelector(".resenausuario").value),
+        puntaje: Number(document.querySelector(".resenapuntaje").value),
+        comentario: document.querySelector(".resenacomentario").value
+    }
+    enviar("/peliculas/" + peliculaid + "/resenas", "POST", resena)
+        .then(function (respuesta) {
+            avisar(respuesta, "Reseña agregada")
             if (respuesta.ok) {
-                cargarPeliculas()
-            } else {
-                mostrarError(respuesta)
+                verResenas(peliculaid)
             }
         })
 }
+document.querySelector(".agregarresena").onclick = agregarResena
 
 
-// Cada botón llama a su función cuando se le hace click (igual que antes).
-document.querySelector(".cargar").onclick = cargarPeliculas
-document.querySelector(".agregar").onclick = agregarPelicula
-document.querySelector(".buscar").onclick = buscarPeliculas
+// ---------- 10. al abrir la página (siempre al final, cuando todo ya está definido) ----------
 
-// Apenas se abre la página se llenan los géneros del filtro.
+// leer géneros y leer usuarios (para llenar las listas desplegables)
 cargarGeneros()
+cargarUsuarios()
